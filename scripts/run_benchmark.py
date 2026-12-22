@@ -117,6 +117,8 @@ def cols_for(feats, mods):
 
 
 def fit_predict(model_name, tr, te, cols, pca=None, feats=None, mods=None):
+    from fruit_rul.benchmark.features import cap_censored_lb
+    tr = cap_censored_lb(tr)
     if model_name.startswith("nn_"):
         return fit_predict_nn(model_name, tr, te, feats, mods)
     if cols:

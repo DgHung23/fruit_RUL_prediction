@@ -110,3 +110,21 @@ def subsample(d: pd.DataFrame, minutes: int) -> pd.DataFrame:
     step = pd.Timedelta(minutes=minutes)
     slot = (d["time"] - d["time"].min()) // step
     return d.loc[~pd.DataFrame({"u": d["fruit_uid"], "s": slot}).duplicated()].reset_index(drop=True)
+
+
+def cap_censored_lb(tr: pd.DataFrame) -> pd.DataFrame:
+    """Neu RUL_LB_CAP=1: voi qua bi kiem duyet trong tap train, chi ep can duoi toi tuoi tho dai nhat da quan sat
+    trong cac qua co su kien cua CHINH tap train (khong dung qua test). Mot qua song lau hon moi qua hong khong
+    cho biet them gi ve thoi diem hong, nhung neu ep du can duoi no keo du doan cua moi qua len (vong 5)."""
+    if os.environ.get("RUL_LB_CAP") != "1" or "event" not in tr:
+        return tr
+    ev = tr["event"].to_numpy(bool)
+    if not ev.any() or ev.all():
+        return tr
+    tmax = float(tr.loc[ev].groupby("fruit_uid")["life_h"].first().max())
+    tr = tr.copy()
+    cap = np.maximum(tmax - tr["t_h"].to_numpy(float), 0.0)
+    lb = tr["y_lb"].to_numpy(float)
+    tr.loc[~ev, "y_lb"] = np.minimum(lb[~ev], cap[~ev])
+    tr.loc[~ev, "life_h"] = tr.loc[~ev, "t_h"] + tr.loc[~ev, "y_lb"]
+    return tr

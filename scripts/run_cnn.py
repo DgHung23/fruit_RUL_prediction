@@ -175,6 +175,8 @@ def main():
             if "nocens" in key:
                 mtr &= GT["event"].to_numpy(bool)
             tr, te = GT[mtr].reset_index(drop=True), g[mte].reset_index(drop=True)
+            from fruit_rul.benchmark.features import cap_censored_lb
+            tr = cap_censored_lb(tr)
             pre = Pre().fit(tr[cols].to_numpy(float))
             p = train_predict(IT[mtr], pre.transform(tr[cols].to_numpy(float)), tr, imgs[mte],
                               pre.transform(te[cols].to_numpy(float)), te, use_tab, seeds=seeds, epochs=ep_k,
@@ -188,9 +190,9 @@ def main():
                     fusion="intermediate" if use_tab else "early", sec=round(time.time() - t1, 1))
         rows.append(summ); per["name"] = name; perf.append(per); P["name"] = name; allp.append(P)
         print(f"{name:<45} RMSE {summ['rmse_h']:6.1f}  MAE {summ['mae_h']:6.1f}  C {summ['c_index_landmark']:.3f}  LB {summ.get('lb_satisfied', np.nan):.2f}", flush=True)
-    pd.DataFrame(rows).to_csv(out / "summary.csv", index=False)
-    pd.concat(perf).to_csv(out / "per_fruit.csv", index=False)
-    pd.concat(allp).to_csv(out / "predictions.csv.gz", index=False)
+        pd.DataFrame(rows).to_csv(out / "summary.csv", index=False)       # ghi sau moi cau hinh
+        pd.concat(perf).to_csv(out / "per_fruit.csv", index=False)
+        pd.concat(allp).to_csv(out / "predictions.csv.gz", index=False)
     json.dump(dict(vars(a), res=RES, n=len(g), missing_images=missing), open(out / "config.json", "w"), indent=1)
 
 

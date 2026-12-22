@@ -95,6 +95,8 @@ Quả chưa tới EOL khi dừng quay thì để trống (không ghi dòng): `bu
 
 Có thể giữ nhiều bộ nhãn trong `data/labels/` (cùng cột như `eol.csv`, thêm `window_start`, `window_end`, `censor_time`) và chạy benchmark với bộ nào cũng được, không cần dựng lại dataset: đặt biến môi trường `RUL_ALT_LABELS=<đường dẫn csv>` (cho `run_benchmark.py`, `run_cnn.py`, ...) hoặc `RUL_LABELS=<đường dẫn csv>` (cho `run_avo.py`). Công cụ rà ảnh để tìm thời điểm vết thối đầu tiên nằm trong `scripts/eol_review/`.
 
+Khi một quả bị kiểm duyệt sống lâu hơn hẳn mọi quả đã hỏng, cận dưới của nó có thể kéo mọi dự đoán lên. Đặt `RUL_LB_CAP=1` để mỗi fold chỉ dùng cận dưới đó tới tuổi thọ dài nhất của các quả train đã hỏng (`cap_censored_lb` trong `fruit_rul/benchmark/features.py`; áp dụng cho `run_benchmark.py` và `run_cnn.py`).
+
 ## Mô hình chuỗi theo kiểu ResNet18 + Mamba/GRU
 
 `scripts/build_hourly_resnet.py` chọn một ảnh mỗi giờ cho mỗi quả và trích embedding ResNet18 ImageNet đóng băng (cần file trọng số `resnet18-f37072fd.pth` của torchvision). `scripts/run_avo.py` dựng cửa sổ 96 giờ, ghép embedding ảnh với nhiệt độ, độ ẩm và độ cứng gần nhất, rồi huấn luyện GRU hoặc Mamba (selective state-space, viết bằng PyTorch thuần, không cần `mamba-ssm`) với early, late hoặc bottleneck fusion, đánh giá leave-one-fruit-out. Kết quả hiện còn sơ bộ (6 quả, một đợt).
