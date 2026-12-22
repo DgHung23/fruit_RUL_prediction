@@ -20,7 +20,8 @@ LABEL = {"B0 mean-life": "B0 mean lifetime", "B1 Weibull(t)": "B1 Weibull(t)",
          "cnn+tab intermediate image+rgb+thermal+time": "CNN + RGB/thermal features (intermediate)",
          "nn_mlp rgb+thermal+time": "MLP, RGB+thermal (early)", "ridge:life early rgb+thermal+env+time": "Ridge, lifetime target",
          "nn_tcn rgb+thermal+time": "TCN, RGB+thermal", "rsf rgb+thermal+env+time": "Random survival forest",
-         "cnn rgb-image+time": "CNN, image only"}
+         "cnn rgb-image+time": "CNN, image only", "aft rgb+thermal+env+firm+time": "Weibull AFT, RGB+thermal+env+firmness",
+         "nn_mlp rgb+thermal+env+time": "MLP, RGB+thermal+env (early)", "lgbm early rgb+thermal+time": "LightGBM, RGB+thermal"}
 # bang mau phan loai mac dinh (dataviz skill, references/palette.md, light), dung theo thu tu co dinh
 C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -184,7 +185,7 @@ def figures(S, P, keys, out):
             s *= (1 - 1 / (n - i))
         xs.append(t); ys.append(s)
     fig, ax = plt.subplots(figsize=(3.6, 2.6))
-    ax.plot(xs + [280], ys + [s], color=C[0], lw=2)
+    ax.plot(xs + [max(280, xs[-1] + 10)], ys + [s], color=C[0], lw=2)
     for t, e, fid in T:
         ax.annotate(fid, (t, 1.02 if e else s), fontsize=7, color=INK2, ha="center")
     ax.set_xlabel("time since start (h)"); ax.set_ylabel("fraction not yet at EOL"); ax.set_ylim(0, 1.1)
