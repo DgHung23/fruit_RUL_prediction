@@ -171,7 +171,7 @@ def main():
         ep_k = a.epochs // 2 if "g15" in key else a.epochs        # 2 lan so frame -> nua so epoch (cung so buoc)
         t1 = time.time(); preds = []
         for f in fruits:
-            mtr = (GT["fruit_uid"] != f).to_numpy(); mte = (g["fruit_uid"] == f).to_numpy()
+            mtr = (GT["fruit_uid"] != f).to_numpy().copy(); mte = (g["fruit_uid"] == f).to_numpy()
             if "nocens" in key:
                 mtr &= GT["event"].to_numpy(bool)
             tr, te = GT[mtr].reset_index(drop=True), g[mte].reset_index(drop=True)
