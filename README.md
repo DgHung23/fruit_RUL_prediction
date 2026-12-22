@@ -90,3 +90,11 @@ session_id,fruit_id,eol_time,criterion,annotator,confidence,notes
 ```
 
 Quả chưa tới EOL khi dừng quay thì để trống (không ghi dòng): `build_dataset.py` đánh dấu là bị kiểm duyệt (`event_observed=False`) và lưu `rul_lower_bound`, không gán RUL = 0. Cột `rul_pw` = min(rul, `labels.rul_cap_h`) là nhãn tuyến tính từng khúc (mặc định không chặn). Đặc trưng thêm ngày 14/12: `spot_count`, `spot_density_per_10kpx`, `glcm_entropy`, `env_mkt_c`; chuẩn hóa theo fold train dùng `fruit_rul.data.split.standardize_by_fold`.
+
+### Nhiều phiên bản nhãn EOL
+
+Có thể giữ nhiều bộ nhãn trong `data/labels/` (cùng cột như `eol.csv`, thêm `window_start`, `window_end`, `censor_time`) và chạy benchmark với bộ nào cũng được, không cần dựng lại dataset: đặt biến môi trường `RUL_ALT_LABELS=<đường dẫn csv>` (cho `run_benchmark.py`, `run_cnn.py`, ...) hoặc `RUL_LABELS=<đường dẫn csv>` (cho `run_avo.py`). Công cụ rà ảnh để tìm thời điểm vết thối đầu tiên nằm trong `scripts/eol_review/`.
+
+## Mô hình chuỗi theo kiểu ResNet18 + Mamba/GRU
+
+`scripts/build_hourly_resnet.py` chọn một ảnh mỗi giờ cho mỗi quả và trích embedding ResNet18 ImageNet đóng băng (cần file trọng số `resnet18-f37072fd.pth` của torchvision). `scripts/run_avo.py` dựng cửa sổ 96 giờ, ghép embedding ảnh với nhiệt độ, độ ẩm và độ cứng gần nhất, rồi huấn luyện GRU hoặc Mamba (selective state-space, viết bằng PyTorch thuần, không cần `mamba-ssm`) với early, late hoặc bottleneck fusion, đánh giá leave-one-fruit-out. Kết quả hiện còn sơ bộ (6 quả, một đợt).

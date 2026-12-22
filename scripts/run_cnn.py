@@ -155,6 +155,7 @@ def main():
            "cnn+tab+g15+rank": ("cnn+tab intermediate image+rgb+thermal+time, 15-min grid +rank loss", True, ["rgb", "thermal"], (0, 1)),
            "cnn+tab:rgb": ("cnn+tab intermediate image+rgb+time (no thermal)", True, ["rgb"], (0, 1)),
            "cnn+tab:rgb:s3": ("cnn+tab intermediate image+rgb+time (no thermal, seeds 2-4)", True, ["rgb"], (2, 3, 4)),
+           "cnn+tab:nocens": ("cnn+tab intermediate image+rgb+thermal+time, no censored fruit in training", True, ["rgb", "thermal"], (0, 1)),
            "cnn+tab:cap96": ("cnn+tab intermediate image+rgb+thermal+time, RUL capped at 96 h", True, ["rgb", "thermal"], (0, 1)),
            "cnn+tab:cap72": ("cnn+tab intermediate image+rgb+thermal+time, RUL capped at 72 h", True, ["rgb", "thermal"], (0, 1)),
            "cnn+tab:s5": ("cnn+tab intermediate image+rgb+thermal+time (5-seed ensemble)", True, ["rgb", "thermal"], (0, 1, 2, 3, 4))}
@@ -171,6 +172,8 @@ def main():
         t1 = time.time(); preds = []
         for f in fruits:
             mtr = (GT["fruit_uid"] != f).to_numpy(); mte = (g["fruit_uid"] == f).to_numpy()
+            if "nocens" in key:
+                mtr &= GT["event"].to_numpy(bool)
             tr, te = GT[mtr].reset_index(drop=True), g[mte].reset_index(drop=True)
             pre = Pre().fit(tr[cols].to_numpy(float))
             p = train_predict(IT[mtr], pre.transform(tr[cols].to_numpy(float)), tr, imgs[mte],
