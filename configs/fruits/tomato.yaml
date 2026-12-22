@@ -1,0 +1,14 @@
+# Mau cho loai qua thu hai (da co phien TEST_TOMATO). Chua tinh chinh nguong.
+fruit: tomato
+display_name: Ca chua
+expected_per_tray: null
+segmentation:
+  method: lab_chroma_otsu
+features:
+  yellow_hue_max_deg: 70.0
+eol:
+  criteria: ["Vet thoi/nam", "Nhan nheo, mat nuoc ro", "Mem qua muc"]
+  primary: visual_decay_or_firmness
+# firmness:               # khi do cung ca chua, khai bao mat/vung do o day, vi du:
+#   sides: [top]
+#   regions: [equator]

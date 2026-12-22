@@ -1,0 +1,64 @@
+# Cau hinh chung cho moi loai qua. File configs/fruits/<loai>.yaml va
+# configs/sessions/<session>.yaml se ghi de len cac gia tri nay.
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  labels: data/labels/eol.csv
+  sessions_registry: data/sessions.csv
+
+rgb:
+  work_scale: 0.5            # thu nho anh khi phan doan cho nhanh; dac trung tinh tren anh goc
+segmentation:
+  method: lab_chroma_otsu    # lab_chroma_otsu | hsv_saturation_otsu
+  min_chroma_floor: 10.0     # nguong toi thieu (don vi Lab chroma) de tranh Otsu sai khi anh khong co qua
+  open_kernel: 7
+  close_kernel: 15
+  min_area_frac: 0.01        # bo vung nho hon 1% anh (vun, bui)
+  fill_holes: true
+  border_margin_px: 4        # qua cham mep anh -> danh dau 'touches_border'
+color_correction:
+  method: white_paper        # white_paper | gray_world | none
+  per: session               # session: 1 he so/phien (den on dinh, it nhieu) | frame: tinh lai moi anh
+  target_white: [235, 235, 235]   # BGR muc tieu cho giay trang
+  paper_max_chroma: 8.0
+  paper_min_L: 70.0
+  max_gain: 1.5
+quality:
+  max_blur_laplacian_var_drop: 0.5   # anh mo neu do net < 50% median phien
+  min_fruit_area_ratio: 0.6          # dien tich qua so voi median cua chinh qua do
+  max_fruit_area_ratio: 1.4
+handling:
+  centroid_shift_px: 25      # dich tam qua > 25 px (anh goc) giua 2 frame lien tiep -> su kien cam/di chuyen qua
+crop:
+  size: 256
+  pad_frac: 0.08
+  mask_background: true
+features:
+  spot_L_drop: 18.0          # pixel toi hon median L cua qua > 18 -> vet dom/thoi
+  yellow_hue_max_deg: 95.0   # hue Lab (do) < 95 duoc tinh la "vang"; xanh la ~ 105-120
+  glcm_levels: 32
+  spot_min_px: 20            # vet dom nho hon 20 px (anh goc) khong dem vao spot_count
+thermal:
+  register: centroid_affine  # centroid_affine | fixed_homography
+  roi_erode_px: 2
+env:
+  resample: 5min
+  rolling_hours: [1, 6, 24]
+  base_temp_c: 12.0          # nhiet do goc do-gio (degree-hours): Tb = 12 C cho xoai (Amaral et al. 2026, Horticulturae 12(10):1240, doi 10.3390/horticulturae12101240; GDD phat trien qua tren cay, chua co nguon cho giai doan sau thu hoach)
+  mkt_activation_kj_mol: 46.45    # Ea MKT = Ea mem qua (firmness) cua xoai Nam Dok Mai Si Thong, bao quan 13-34 C (Noiwan et al. 2017, J. Agric. Sci. 9(6):199-211, doi 10.5539/jas.v9n6p199). Truoc 16/12 dung 83.144 (gia tri tam)
+labels:
+  time_unit: hours
+  censor_if_missing_eol: true
+  rul_cap_h: null            # vd 120: them cot rul_pw = min(rul, 120) (nhan tuyen tinh tung khuc); null = rul_pw = rul
+firmness:                  # do cung do tay; dinh dang tho xem src/fruit_rul/measurements/firmness.py
+  sides: null                # danh sach mat do hop le (ghi de theo loai qua); null = khong kiem tra
+  regions: null              # danh sach vung do hop le (ghi de theo loai qua)
+  value_range: [0, 100]
+  missing_time: session_start   # cot khong ghi gio: session_start (dien gio bat dau phien, co co time_imputed) | drop
+  max_join_gap_min: 10       # ghep voi lan chup gan nhat trong +-10 phut
+  exclude_uncertain: false   # true: bo cac o so doc chua chac khi tong hop
+split:
+  scheme: group_kfold        # group_kfold theo fruit_uid; leave_session_out khi co nhieu dot
+  n_splits: 3
+  seed: 42

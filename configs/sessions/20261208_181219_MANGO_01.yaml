@@ -1,0 +1,25 @@
+session_id: 20261208_181219_MANGO_01
+fruit: mango
+batch: dot_1
+layout:
+  type: grid
+  rows: 2
+  cols: 3
+  # ID theo anh RGB (da xoay 180): hang tren trai->phai, hang duoi trai->phai
+  ids: [[M1, M2, M3], [M4, M5, M6]]
+metadata_todo: [giong, nguon_goc, ngay_thu_hoach, tieu_chi_EOL, thoi_diem_EOL]
+firmness:
+  # v2 = ban v1 sau khi nguoi do xac nhan 8 o doc chua chac (14/12): gia tri giu nguyen, uncertain = 0
+  files: [data/raw/mango/firmness/firmness_sheet_2026-12-08_to_11_v2.csv,
+          data/raw/mango/firmness/firmness_sheet_2026-12-12_to_16_v3.csv,   # 6 o xac nhan 18/12; gio 13/12 = 05:00 (xac nhan 20/12)
+          data/raw/mango/firmness/firmness_sheet_2026-12-17_to_18_v2.csv,   # 17/12, 18/12; da xac nhan 20/12
+          data/raw/mango/firmness/firmness_sheet_2026-12-19_v2.csv]   # 19/12 14:05; da xac nhan 20/12
+  # 13/12: gio do = 05:00 (nguoi do xac nhan 20/12), da ghi thang vao file v3; khong con gia dinh.
+  impute_times: {}
+  # Ma tren giay F01..F06 -> ID anh. Giay ve luoi F01 F02 F03 / F04 F05 F06, trung voi luoi M1..M6 cua anh RGB da xoay.
+  # Kiem tra bang du lieu (reports/01, muc 7): xu huong do cung khop xu huong mau khi F_i = M_i (Spearman 0,94;
+  # F05 mem nhanh nhat <-> M5 vang nhanh nhat; F04 la qua duy nhat do cung tang <-> M4 la qua duy nhat hue tang).
+  # Cac phep xoay/lat luoi khac cho Spearman <= 0,49. Nguoi lam thi nghiem nen xac nhan.
+  sheet_grid: [[F01, F02, F03], [F04, F05, F06]]   # so do luoi ve o cuoi to giay
+  id_map: {F01: M1, F02: M2, F03: M3, F04: M4, F05: M5, F06: M6}
+  id_map_status: inferred_from_data

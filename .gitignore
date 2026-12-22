@@ -1,0 +1,31 @@
+# Paper drafts and internal notes are kept out of this repository
+paper/
+notes/
+
+# Data (raw images, thermal arrays, labels, processed tables) and model weights
+data/*
+!data/README.md
+!data/sessions.csv
+models/
+*.pth
+*.pt
+*.ckpt
+
+# Experiment and report outputs
+experiments/
+reports/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+
+# Python / tooling
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store

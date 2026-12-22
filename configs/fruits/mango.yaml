@@ -1,0 +1,24 @@
+fruit: mango
+display_name: Xoai
+expected_per_tray: 6
+segmentation:
+  method: lab_chroma_otsu
+features:
+  yellow_hue_max_deg: 95.0
+eol:
+  # DE XUAT (16/12/2026) - chua chot. Nguoi lam thi nghiem chon tieu chi + nguong truoc khi gan nhan.
+  # A: dau hieu thoi dau tien (ben duoc ghi hinh), giu on dinh -> theo Mango Quality Assessment Manual (Macnish & Duong 2025)
+  # B: trung binh 6 diem Shore C <= nguong va khong hoi lai; noi suy tuyen tinh giua 2 lan do.
+  #    nguong ung vien: 50 / 45 / 40 Shore C hoac 50% so dau
+  # Tieu chi cu "thoi >= 10% dien tich" bi bo: spot_frac toi da 4.7%, ke ca M5 da thoi ro tu 13/12.
+  # Bang thoi diem ung vien: reports/eol_candidates_proposed.csv
+  criteria_proposed: [first_rot_visible, firmness_threshold]
+  firmness_threshold_candidates: [50, 45, 40, "50%_of_first"]
+  primary: null  # chua chon
+firmness:
+  # Moi qua do 2 mat x 3 vung = 6 so/lan.
+  # front = mat huong len camera RGB, back = mat lung (mat up xuong giay)
+  # stem = dau to gan cuong, body = than qua, tip = dau nhon
+  sides: [front, back]
+  regions: [stem, body, tip]
+  instrument: "Shore C durometer cam tay (thang 0-100 Shore C, khong thu nguyen; ASTM D2240 / ISO 7619-1). Ten hang/model, luc ep, thoi gian giu chua ghi"
