@@ -254,6 +254,8 @@ def process_session(session_dir, cfg: dict, out_interim, out_processed, save_cro
         Ai = A.copy(); Ai[:, 2] += off
         rois = {fid: th.warp_mask_to_thermal(_contours_to_mask(m), Ai, temp.shape, cfg["thermal"].get("roi_erode_px", 2))
                 for fid, m in fmasks.items()}
+        if not rois:                      # khung khong tim thay qua nao (vd luc khay bi doi cho)
+            continue
         allf = np.any(np.stack(list(rois.values())), 0)
         bg = ~cv2.dilate(allf.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
         for fid, roi in rois.items():

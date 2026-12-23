@@ -311,7 +311,7 @@ def main():
               f"LB {summ.get('lb_satisfied', np.nan):.2f}  ({summ['sec']}s)", flush=True)
     cols = ["name", "model", "mods", "fusion", "rmse_h", "rmse_h_sd", "mae_h", "bias_h", "mae_late48_h", "phm_day",
             "alpha_acc", "lb_satisfied", "lb_violation_h", "c_index_landmark", "sec"]
-    pd.DataFrame(rows)[cols].to_csv(out / "summary.csv", index=False)
+    pd.DataFrame(rows).reindex(columns=cols).to_csv(out / "summary.csv", index=False)   # khong co qua kiem duyet -> cot LB trong
     pd.concat(perf).to_csv(out / "per_fruit.csv", index=False)
     pd.concat(allp).to_csv(out / "predictions.csv.gz", index=False)
     if GATES:

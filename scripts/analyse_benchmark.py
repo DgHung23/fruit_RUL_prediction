@@ -21,7 +21,7 @@ LABEL = {"B0 mean-life": "B0 mean lifetime", "B1 Weibull(t)": "B1 Weibull(t)",
          "nn_mlp rgb+thermal+time": "MLP, RGB+thermal (early)", "ridge:life early rgb+thermal+env+time": "Ridge, lifetime target",
          "nn_tcn rgb+thermal+time": "TCN, RGB+thermal", "rsf rgb+thermal+env+time": "Random survival forest",
          "cnn rgb-image+time": "CNN, image only", "aft rgb+thermal+env+firm+time": "Weibull AFT, RGB+thermal+env+firmness",
-         "nn_mlp rgb+thermal+env+time": "MLP, RGB+thermal+env (early)", "lgbm early rgb+thermal+time": "LightGBM, RGB+thermal"}
+         "nn_mlp rgb+thermal+env+time": "MLP, RGB+thermal+env (early)", "aft rgb+thermal+env+time": "Weibull AFT, RGB+thermal+env", "lgbm early rgb+thermal+time": "LightGBM, RGB+thermal"}
 # bang mau phan loai mac dinh (dataviz skill, references/palette.md, light), dung theo thu tu co dinh
 C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -146,7 +146,7 @@ def figures(S, P, keys, out):
         else:
             ax.plot(g["t_h"], g["y_lb"], color=INK2, lw=1.2, ls=":", label="lower bound (censored)")
         ax.set_title(f + (" (censored)" if not g["event"].iloc[0] else ""), fontsize=9, color=INK)
-        ax.set_ylim(0, 320)
+        ax.set_ylim(0, 360)
     for ax in axs[1]:
         ax.set_xlabel("elapsed time (h)")
     for ax in axs[:, 0]:
